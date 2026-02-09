@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التسجيل - أكاديمية الأطفال العباقرة</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+        integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-graduation-cap"></i> أكاديمية الأطفال العباقرة
+            </a>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="nav-link">الرئيسية</a></li>
+                    <li><a href="index.html#programs" class="nav-link">البرامج</a></li>
+                    <li><a href="index.html#contact" class="nav-link">تواصل معنا</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Registration Section -->
+    <section class="section">
+        <div class="container">
+            <div class="form-container">
+                <h2 class="section-title text-center">استمارة التسجيل</h2>
+                <p class="section-subtitle text-center">انضم إلينا الآن! يرجى ملء البيانات التالية بدقة.</p>
+
+                <!-- 
+                    NOTE TO USER: 
+                    To connect this to Google Forms:
+                    1. Create a Google Form with these exact questions.
+                    2. Get the "pre-filled" link or inspect the form to get the 'entry.ID' for each field.
+                    3. Replace the 'action' attribute below with your Google Form URL (ending in /formResponse).
+                    4. Update the 'name' attributes of the inputs to match the 'entry.ID' (e.g., name="entry.123456").
+                -->
+                <form id="registration-form" class="registration-form">
+
+                    <div class="form-group">
+                        <label for="firstname">الاسم</label>
+                        <input type="text" id="firstname" name="firstname" required placeholder="أدخل اسم الطالب">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastname">اللقب</label>
+                        <input type="text" id="lastname" name="lastname" required placeholder="أدخل لقب الطالب">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">تاريخ الميلاد</label>
+                        <input type="date" id="dob" name="dob" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="father-phone">رقم هاتف الأب</label>
+                        <input type="tel" id="father-phone" name="father-phone" required placeholder="05xxxxxxxx">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mother-phone">رقم هاتف الأم</label>
+                        <input type="tel" id="mother-phone" name="mother-phone" required placeholder="05xxxxxxxx">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="program">اختيار البرنامج</label>
+                        <select id="program" name="program" required>
+                            <option value="" disabled selected>اختر البرنامج المطلوب</option>
+                            <option value="الحساب الذهني">الحساب الذهني</option>
+                            <option value="اللغات">اللغات (إنجليزية/فرنسية)</option>
+                            <option value="التحضيري">التحضيري</option>
+                            <option value="القرآن الكريم">القرآن الكريم</option>
+                            <option value="مرافقة دراسية">مرافقة دراسية</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">إرسال الطلب</button>
+                    <p id="success-message"
+                        style="display:none; color: green; text-align: center; margin-top: 15px; font-weight: bold;">تم
+                        إرسال طلبك بنجاح! سنتصل بك قريباً.</p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 أكاديمية الأطفال العباقرة. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { db } from './firebase-config.js';
+        import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        document.getElementById('registration-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = 'جاري الإرسال...';
+
+            try {
+                // Collect Data
+                const formData = {
+                    submittedAt: new Date().toISOString(),
+                    date: new Date().toLocaleDateString('ar-EG'),
+                    firstname: document.getElementById('firstname').value,
+                    lastname: document.getElementById('lastname').value,
+                    dob: document.getElementById('dob').value,
+                    fatherPhone: document.getElementById('father-phone').value,
+                    motherPhone: document.getElementById('mother-phone').value,
+                    program: document.getElementById('program').value
+                };
+
+                // Save to Firestore
+                await addDoc(collection(db, "registrations"), formData);
+
+                // Show Success
+                document.getElementById('success-message').style.display = 'block';
+                this.reset();
+
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 3000);
+
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                alert("حدث خطأ أثناء الاتصال بالخادم. يرجى المحاولة مرة أخرى.");
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        });
+    </script>
+
+</body>
+
+</html>
